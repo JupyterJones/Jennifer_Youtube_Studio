@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Database View - {{ topic_display }}{% endblock %}
+
+{% block content %}
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('story_view', topic_clean=topic_clean) }}">{{ topic_display }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Database View</li>
+      </ol>
+    </nav>
+
+    <h3>Database Tables</h3>
+    {% if tables %}
+    <div class="list-group">
+        {% for table in tables %}
+            <a href="{{ url_for('view_table_contents', topic_clean=topic_clean, table_name=table) }}" class="list-group-item list-group-item-action">
+                {{ table }}
+            </a>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p>No tables found in the database.</p>
+    {% endif %}
+{% endblock %}

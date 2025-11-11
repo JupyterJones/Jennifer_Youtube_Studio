@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Edit Segments - {{ topic_display }}{% endblock %}
+
+{% block content %}
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('story_view', topic_clean=topic_clean) }}">{{ topic_display }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit Segments</li>
+      </ol>
+    </nav>
+
+    <h3>Edit Story Segments</h3>
+    {% if segments %}
+        <ul class="list-group">
+        {% for segment in segments %}
+            <li class="list-group-item">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">Segment #{{ segment.id }}</h5>
+                    <small>{{ segment.created_at.split('.')[0] }}</small> <!-- Show timestamp without microseconds -->
+                </div>
+                <p class="mb-1" style="white-space: pre-wrap; max-height: 150px; overflow-y: auto;">{{ segment.text[:300] }}{% if segment.text|length > 300 %}...{% endif %}</p>
+                <a href="{{ url_for('edit_single_segment', topic_clean=topic_clean, segment_id=segment.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                <!-- Optional: Add Delete button here with proper confirmation -->
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No segments found to edit.</p>
+    {% endif %}
+{% endblock %}

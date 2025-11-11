@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Captioner & Video Creator</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
+        .container { display: flex; flex-wrap: wrap; gap: 30px; }
+        .form-section, .display-section { background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .form-section { flex: 1; min-width: 350px; }
+        .display-section { flex: 2; min-width: 400px; text-align: center;}
+        h1, h2 { color: #333; }
+        label { display: block; margin-top: 10px; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="number"], input[type="color"], input[type="file"], textarea, select {
+            width: calc(100% - 22px);
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea { min-height: 100px; resize: vertical; }
+        button {
+            background-color: #007bff; color: white; padding: 10px 15px;
+            border: none; border-radius: 4px; cursor: pointer; font-size: 16px;
+            margin-right: 10px; margin-top: 5px;
+        }
+        button:hover { background-color: #0056b3; }
+        button.secondary { background-color: #6c757d; }
+        button.secondary:hover { background-color: #545b62; }
+        img, video { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; margin-top:10px;}
+        .error { color: red; font-weight: bold; margin-bottom: 15px; background-color: #ffebee; padding: 10px; border: 1px solid red; border-radius: 4px;}
+        .success { color: green; font-weight: bold; margin-bottom: 15px; }
+        .parameter-group { margin-bottom: 20px; padding: 15px; border: 1px solid #eee; border-radius: 5px; background-color: #fdfdfd;}
+        a{font-size: 25px; color: orange; }
+        .notice{font-size: 30px;color:green;}
+    </style>
+</head>
+<body>
+    <h1>Image Captioner & Video Creator</h1>
+<a href="/get_images">View Images</a><br/>
+<a href="/join_four">join_four</a><br/>
+<a href="/upload_media">Upload Avatar Files</a><br/>
+<a href="/make_avatar" class="notice">Make Avatar</a><br/>
+<a href="/convert_audio" class="notice">Convert for Phone</a><br/>
+    {% if error %}
+        <p class="error"><strong>Error:</strong> {{ error }}</p>
+    {% elif balacoon_error %}
+        <p class="error"><strong>Configuration Notice:</strong> {{ balacoon_error }}</p>
+    {% endif %}
+
+    <div class="container">
+
+
+
+
+
+<form action="/upload" method="POST" enctype="multipart/form-data">
+    <label for="imageFile">Select an jpg file:</label>
+    <input type="file" name="imageFile" accept=".jpg" id="imageFile">
+    <input type="submit" value="Upload">
+</form>
+
+        <div class="form-section">
+            <h2>Parameters</h2>
+            <form method="POST" action="{{ url_for('index') }}" enctype="multipart/form-data">
+
+                <input type="hidden" name="current_base_image_for_form" value="{{ current_base_image_for_form | default(config.DEFAULT_IMAGE) }}">
+
+                <div class="parameter-group">
+                    <label for="image_file">Upload New Base Image (Optional):</label>
+                    <input type="file" id="image_file" name="image_file" accept="image/*">
+                    <small>If not provided, "{{ current_base_image_for_form | default(config.DEFAULT_IMAGE) }}" will be used as the source.</small>
+                </div>
+
+                <div class="parameter-group">
+                    <label for="caption_text">Caption Text:</label>
+                    <textarea id="caption_text" name="caption_text" required>{{ current_values.caption_text }}</textarea>
+                </div>
+
+                <div class="parameter-group">
+                    <label for="font_name">Font:</label>
+                    <select id="font_name" name="font_name">
+                        {% if fonts %}
+                            {% for font in fonts %}
+                                <option value="{{ font }}" {% if font == current_values.font_name %}selected{% endif %}>{{ font }}</option>
+                            {% endfor %}
+                        {% else %}
+                            <option value="">No fonts found in {{ config.FONTS_DIR }}</option>
+                        {% endif %}
+                    </select>
+
+                    <label for="font_size">Font Size (px):</label>
+                    <input type="number" id="font_size" name="font_size" value="{{ current_values.font_size | default(20) }}" min="8">
+
+                    <label for="text_color">Text Color:</label>
+                    <input type="color" id="text_color" name="text_color" value="{{ current_values.text_color | default('#000000') }}">
+                </div>
+
+                <div class="parameter-group">
+                    <label for="box_color">Caption Box Color:</label>
+                    <input type="color" id="box_color" name="box_color" value="{{ current_values.box_color | default('#FFFFFF') }}">
+
+                    <label for="box_position">Caption Box Position:</label>
+                    <select id="box_position" name="box_position">
+                        <option value="top_left" {% if current_values.box_position == 'top_left' %}selected{% endif %}>Top Left</option>
+                        <option value="top_center" {% if current_values.box_position == 'top_center' %}selected{% endif %}>Top Center</option>
+                        <option value="top_right" {% if current_values.box_position == 'top_right' %}selected{% endif %}>Top Right</option>
+                        <option value="center_left" {% if current_values.box_position == 'center_left' %}selected{% endif %}>Center Left</option>
+                        <option value="center" {% if current_values.box_position == 'center' %}selected{% endif %}>Center</option>
+                        <option value="center_right" {% if current_values.box_position == 'center_right' %}selected{% endif %}>Center Right</option>
+                        <option value="bottom_left" {% if current_values.box_position == 'bottom_left' %}selected{% endif %}>Bottom Left</option>
+                        <option value="bottom_center" {% if current_values.box_position == 'bottom_center' %}selected{% endif %}>Bottom Center</option>
+                        <option value="bottom_right" {% if current_values.box_position == 'bottom_right' %}selected{% endif %}>Bottom Right</option>
+                    </select>
+                </div>
+
+                <button type="submit" name="action" value="generate_image">Generate/Update Image</button>
+                    <input type="text" name="balacoon_db" placeholder="-5">
+                {% if result_image_filename %}
+                    <input type="hidden" name="generated_image_filename" value="{{ result_image_filename }}">
+                    <input type="hidden" name="caption_for_audio" value="{{ current_values.caption_text }}">
+
+                    <button type="submit" name="action" value="create_mp4" class="secondary">Create MP4 from Current Caption & Image</button>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="display-section">
+            <h2>Preview / Result</h2>
+            <img id="displayed_image" src="{{ image_to_display }}" alt="Image Preview">
+
+            {% if result_image_filename and not video_filename_to_display %}
+                <p class="success">Image processed: {{ result_image_filename }}</p>
+                <p><a href="{{ url_for('serve_result', filename=result_image_filename) }}" download>Download Image</a></p>
+            {% endif %}
+
+            {% if video_filename_to_display %}
+                <hr style="margin: 20px 0;">
+                <h3>Video Result:</h3>
+                <video controls width="400">
+                    <source src="{{ url_for('serve_result', filename=video_filename_to_display) }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <p class="success">Video generated: {{ video_filename_to_display }}</p>
+                <p><a href="{{ url_for('serve_result', filename=video_filename_to_display) }}" download>Download Video ({{ video_filename_to_display }})</a></p>
+            {% endif %}
+        </div>
+
+<script>
+    // Automatically preview uploaded image before submission
+    document.getElementById('image_file').addEventListener('change', function () {
+        const file = this.files[0];
+        const preview = document.getElementById('displayed_image');
+        if (file && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+
+
+<pre>
+Then, zoom!  A Floopy-doo zoomed past,
+With fur like a plum, and a grin built to last!
+He zoomed through the Gloopy-doo Glop, a great goo,
+And landed right smack in the middle of two,
+
+Flibbertigibbets, all green and quite small,
+Who shrieked, "Oh dear me!  We're about to fall!"
+Into a puddle of fizzy, pink slime,
+A most unfortunate, terrible time!
+
+But wait!  From the slime, with a pop and a squeak,
+A Flumph sprang forth, fluffy, and pink, oh so meek!
+He rescued the Flibbertigibbets, all three,
+And they floated away on a giant dandelion seed!
+
+The dandelion seed, light as a feather,
+Flew high o'er the hills, beyond all together,
+The Flibbertigibbets, giggling with glee,
+Landed right inside a big, floppy top hat, you see!
+1------
+A top hat so grand, a magnificent sight,
+With ribbons of purple and sparkles so bright!
+A whole colony of rats, all grey and quite fat,
+Lived underneath it, upon a striped mat!
+
+These weren't just any rats, oh no, not at all,
+They wore tiny top hats, quite stylish and small!
+They squeaked with surprise, "What's this in our home?
+Three Flibbertigibbets, no longer to roam!"
+
+The rats and the Flibbertigibbets, a curious crew,
+Decided to dance, a most wonderful view!
+A jig and a reel, a twirl and a hop,
+Right there in the hat, upon the striped drop,
+Of a mat, underneath a tremendous top hat!
+
+A booming great sneeze, from a Flumph in the hat,
+Shook ribbons and rats, oh, a terrible splat!
+The Flibbertigibbets flew, high in the air,
+Landing on top of a grumpy old bear!
+2------
+This bear, a great beast, with fur green and blue,
+Had a crown made of flowers, quite sparkly and new.
+He grumbled and groaned, "What a terrible mess!
+These tiny green things, causing such stress!"
+
+But then, with a sniff, and a blink of his eye,
+The bear saw their smiles, reaching up to the sky.
+His grumbles turned soft, to a chuckle so deep,
+As he offered them honey, from a hive he did keep!
+
+The honey was sweet, a delicious delight,
+It shimmered and shone, a most wonderful sight!
+The Flibbertigibbets ate, with a happy "yum yum,"
+While the grumpy old bear, felt quite overcome,
+
+With a feeling of joy, a warmth in his heart,
+He'd never felt before, right from the very start.
+He hummed a sweet tune, a low rumbling sound,
+As he watched them all dance, on the soft mossy ground!
+3------
+And so, the green Flibbertigibbets, so small,
+And the grumpy old bear, stood up tall.
+With a Flumph and some rats, and a hat full of glee,
+They danced 'til the moon, shone down from a tree!
+
+The honey was gone, the dancing all ceased,
+The Flibbertigibbets, tired, found their release.
+They snuggled down close, in the hat's fuzzy brim,
+While the grumpy bear hummed a soft, sleepy hymn.
+
+But wait! From the shadows, a whiskered face peeped,
+A sleek, midnight cat, its eyes brightly leaped!
+It crept ever closer, with silent, soft paws,
+To the rats in their hats, defying all laws!
+
+For I once saw a cat kiss a rat good night,
+That my friend, was an incredible sight!
+This feline so sly, with a purr and a wink,
+Gave each tiny rat, a sweet, sleepy pink,
+4------
+Kiss upon its nose, a most curious scene,
+Beneath the top hat, all silvery sheen.
+The rats, quite surprised, but not scared, you see,
+Accepted the kisses, with happy glee!
+
+The Flibbertigibbets watched, wide-eyed and small,
+This strange, whiskered creature, enchanting them all.
+A cat kissing rats, a most magical thing,
+Made even the grumpy old bear want to sing!
+
+He chuckled and smiled, a rare, joyful sound,
+As the cat, having finished, gracefully bowed.
+Then, curled in the hat, with the rats and the Flib,
+It purred itself to sleep, a most wonderful fib,
+
+Of a night full of friendship, quite magical and grand,
+In a top hat so big, in a fantastical land.
+The Flumph gave a yawn, a sleepy "good night,"
+And the stars twinkled brightly, a magical sight!
+5------
+The morning arrived, with a sunshiny gleam,
+And a POP! and a BANG!, like a fantastical dream!
+From the hat, sprang a sprout, tall and green and so bright,
+A Floopy-doo-flower, a magnificent sight!
+
+Its petals unfurled, with a shimmer and shine,
+Each petal a rainbow, a truly divine,
+Creation of nature, a wonder to see,
+A Floopy-doo-flower, for all the world free!
+
+The Flibbertigibbets, awoke with a start,
+To the flower's bright beauty, a joy in each heart.
+They danced round its stem, with a giggle and shout,
+While the grumpy bear watched, with a grin and a pout,
+
+Of pure, happy wonder, a feeling so new,
+The Floopy-doo-flower, had charmed him right through.
+Even the sly cat, stretched and yawned with delight,
+At the flower's bright colours, so cheerful and bright!
+6-------
+But wait!  From the flower, a strange buzzing sound,
+A whirligig-whizz, as it spun round and round!
+A swarm of Zoom-bees, with stripes gold and blue,
+Came buzzing and humming, a marvelous crew!
+
+These Zoom-bees, so tiny, yet bold and so brave,
+Began to collect, the sweet nectar they crave.
+From the Floopy-doo-flower, its magical dew,
+They buzzed and they zoomed, a delightful ado!
+
+The Flibbertigibbets watched, with wide, curious eyes,
+As the Zoom-bees worked hard, beneath sunny skies.
+The grumpy bear chuckled, a rumble so low,
+At the sight of the bees, in a wonderful show!
+
+And the midnight cat purred, a soft, sleepy sound,
+As the Zoom-bees danced, all around and around.
+A magical morning, a friendship so true,
+In a top hat so big, with a marvelous crew!
+And what will they find, when their journey's anew? 
+7------
+The Zoom-bees, all buzzing, with nectar so sweet,
+Made honey so golden, a sugary treat!
+They filled tiny honeycombs, small as a pea,
+A glistening treasure, for all eyes to see!
+
+But one little Zoom-bee, named Zippy-doo-Zoom,
+Got caught in a cobweb, a sticky-sweet gloom!
+He struggled and wiggled, with desperate might,
+A tiny bee trapped, in the fading day's light!
+
+The Flibbertigibbets, with worried small cries,
+Tried to help little Zippy, with tear-filled, round eyes.
+The grumpy bear grumbled, a surprisingly kind,
+We'll rescue young Zippy, and leave no one behind!
+
+The sly midnight cat, with a flick of its tail,
+Carefully sliced through the web, without fail.
+With a delicate paw, so gentle and neat,
+It freed little Zippy, a miraculous feat!
+8-------
+Zippy, so grateful, with a buzz and a hum,
+Shared a drop of his honey, for each and for some.
+The Flibbertigibbets, the bear, and the cat,
+Licked honey-sweet drops, from a tiny, round hat!
+
+Then, out from the hat, with a POP and a WHOOSH,
+A giant green sprout, with a magical swoosh!
+It grew taller and taller, a leafy green tree,
+A Snoofle-doo-Snuggle, for all eyes to see!
+
+Its branches reached high, to the sun's golden ray,
+A haven for creatures, that came out to play.
+The Zoom-bees made homes, in its leaves, green and bright,
+The Flibbertigibbets, danced in the warm, golden light!
+
+The grumpy bear smiled, a most wonderful sight,
+As he watched all his friends, bathed in sunlight so bright.
+The cat purred contentedly, nestled so deep,
+While all the land slept, a magical sleep.
+9------
+And so ended this day, in a land full of glee,
+With friendship and laughter, for all eyes to see.
+A top hat, a flower, a tree reaching high,
+A story of wonder, beneath the bright sky!
+And what will they find, when the sun rises high?
+A new day awaits, let's wait and then see!
+
+The grumpy bear grumbled, a low, rumbling sound,
+Grumpy and Zoom-bees, sights to behold! he avowed.
+Cats kissing rats, that story is old!
+Let's have something newer, something bold!"
+
+He puffed out his chest, with a sniff and a frown,
+No more of that nonsense, in this sleepy-head town!
+We need something zany, a whimsical spree,
+A tale of adventure, for you and for me!
+
+The Flibbertigibbets giggled, a high-pitched delight,
+At the grumpy bear's words, so grumpy and bright.
+The Zoom-bees all buzzed, in agreement, it's true,
+For a new, silly story, was waiting for you!
+10------
+The midnight cat yawned, a long, sleepy sigh,
+A tale of new wonders, beneath the bright sky!
+No more kissing rats, that's a story quite stale,
+Let's invent something newer, that's sure to prevail!
+
+So they gathered together, this whimsical crew,
+The grumpy bear, Flibbertigibbets, and Zoom-bees so blue,
+The midnight cat purred, with a mischievous gleam,
+To create a new story, a fantastical dream!
+
+They brainstormed and plotted, with giggles and glee,
+Of Snoofle-doo-Snuggles, and Flibbertigibbets free,
+Of Zoom-bees that danced, on a moonbeam so bright,
+And a grumpy bear's smile, a most wonderful sight!
+
+They spun tales of Flumphs, with their shimmering wings,
+And Gloopy-doo-Goobers, who sang happy things.
+Of Whiffle-doo-Wiffles, who skipped through the air,
+And a grumpy bear's laughter, beyond all compare!
+11------
+And so, with their rhymes, and their whimsical flair,
+They created a story, beyond all compare!
+A story of friendship, of laughter, and fun,
+
+Where grumpy bears smile, and new adventures begun!
+The end? Oh no, no, no, not at all! 
+The story goes on, standing strong and tall! 
+
+A Flump, you see, is a grumpy old thing,
+With fur like a broom, and a frown it will bring!
+It grumbles and growls, with a terrible sound,
+The grumpiest Flump, in all the land 'round!
+
+Did you know that a Flump is a kind of a grump?
+With a face like a plum, and a terrible jump!
+It stomps its small feet, with a huff and a puff,
+A grumpy old Flump, giving everyone the rough!
+12------
+But wait! There's a twist, to this Flumpy old tale,
+For deep in its heart, a kindness does wail!
+Though grumpy it seems, with its frown and its scowl,
+A Flump's hidden sweetness, will surely unbowel!
+
+One day, a small Whiffle, all fluffy and white,
+Fell down from the Snoofle, in desperate plight!
+The Flump, oh so grumpy, saw the small thing,
+And something inside, made its grumpiness sing!
+
+It gently scooped up, the Whiffle so small,
+And placed it back safe, on the Snoofle's green wall.
+Then, with a soft sigh, and a tear in its eye,
+The Flump smiled a bit, to the Whiffle's sweet cry!
+
+That grumpy old Flump, so grumpy before,
+Found joy in the act of helping, and more!
+For kindness, it turns out, can melt even the grump,
+Transforming a Flump, with a magical jump!
+13------
+So remember, dear friends, though a Flump may seem mean,
+A kindness can change it, a heart made so clean!
+For even the grumpiest, have softness inside,
+If you look for it closely, you'll surely abide!
+
+So next time you meet, a creature so glum,
+Remember the Flump, and its magical sum!
+A heart full of kindness, awaits to be found,
+In creatures all grumpy, the world spinning 'round!
+The Flump's happy now, its grumpiness gone!
+A lesson learned well, till the break of the dawn!
+
+The Whiffle-doo-Wiffles, all fluffy and bright,
+Were playing near Flumps, with all of their might!
+One little Whiffle, quite bouncy and bold,
+Yelled, Look at that Flump, so wrinkly and old!
+
+And then, with a giggle, quite silly and free,
+He shouted out loud, for all the world to see,
+That Flump is so flumpy, a sight to behold!
+A grumpy old Flump, a story unfolds!
+14------
+The Flump heard the words, sharp, clear, and so true,
+His fur bristled up, a shade of deep blue!
+His face turned quite purple, his eyes turned to slits,
+A Flumpy old Flump?!  My temper now fits!
+
+He stamped his small feet, a furious beat,
+His grumbles and growls, a thunderous feat!
+The Whiffles all scattered, in terror and fright,
+At the Flump's angry outburst, a terrible sight!
+
+He grumbled and groaned, with a terrible frown,
+To call a Flump flumpy, brings my world down!
+It's rude and it's wrong, it's a terrible thing!
+To make a Flump grumpy, makes my whole world sing... with anger!
+
+The Zoom-bees all buzzed, a worried, low hum,
+The Flibbertigibbets, their laughter all numb.
+Even the grumpy bear, felt a pang of regret,
+For calling a Flump flumpy, a lesson they'd get!
+15------
+So remember this rule, both you and I know,
+Don't call a Flump flumpy, or watch the temper grow!
+A kind word's much better, a smile, and a cheer,
+To keep Flumps from grumbling, and banish all fear!
+
+The lesson is learned, the moral is clear!
+Treat Flumps with respect, and banish all fear!
+
+The sun, a big Snoofle, began to sink low,
+Painting the Snoofles with hues of a glow.
+The Flump, still quite grumpy, sat sulking alone,
+His anger still simmering, a terrible groan!
+
+Then, POP! From the ground, a Sproing-a-ma-jig,
+A bouncy green thingamajig, sprang with a swig!
+It bounced and it jiggled, it wiggled and whopped,
+Right onto the Flump, who quite suddenly dropped!
+16------
+The Sproing-a-ma-jig, with a giggle and squeak,
+Stuck fast to the Flump, all wobbly and weak!
+It tickled his fur, with a bouncy, green glee,
+And the Flump, oh so grumpy, began to laugh free!
+
+His frown turned upside down, a smile wide and bright,
+The Sproing-a-ma-jig's laughter, a magical light!
+It bounced and it jiggled, a happy green blur,
+Until even the grumpiest Flump couldn't stir.
+
+The laughter continued, a contagious delight,
+The Sproing-a-ma-jig bouncing with all of its might!
+The Whiffles came back, with apologies sweet,
+And joined in the laughter, a joyous, green treat!
+
+The Zoom-bees all buzzed, a happy, sweet sound,
+The Flibbertigibbets danced, whirling around!
+Even the grumpy old bear joined the fun,
+The Sproing-a-ma-jig's magic, for everyone!
+17------
+So the Flump learned a lesson, that day in the sun,
+That laughter and kindness, can make anyone run,
+To joy and to happiness, a feeling so grand,
+The Sproing-a-ma-jig's magic, throughout the whole land!
+
+The Flump and the Sproing-a-ma-jig, friends at last!
+Their grumpiness gone, their happy days cast!
+What other adventures await, who can tell?
+More stories to come, we will soon dwell!
+
+The sun dipped below, a bright, fizzy Snoofle,
+As shadows grew long, quite giggly and goofy.
+The Whiffle-doo-Wiffles, all fluffy and white,
+Prepared for a slumber, a wonderfully bright!
+
+But wait! From the Gloopy-doo-Gloops, dark and deep,
+A Zizzle-Zazoo, with a wiggle and peep,
+Came creeping and crawling, all slimy and green,
+The most mischievous creature, the funniest seen!
+18------
+This Zizzle-Zazoo, with eyes like bright beads,
+Loved nothing more than to plant silly seeds!
+Seeds of Giggle-grass, bouncy and tall,
+That grew with a giggle, and tickled you all!
+
+It planted a seed, near a sleeping young Flump,
+Whose laughter still echoed, a happy, sweet jump.
+The seed sprouted fast, with a pop and a zoom,
+And filled the whole valley, with Giggle-grass bloom!
+
+The Giggle-grass tickled, with giggles and glee,
+The Whiffle-doo-Wiffles, the Zoom-bees, and me!
+The Flump woke in laughter, a joyful, green sound,
+As Giggle-grass tickled, all over the ground!
+
+Even the grumpy old bear, couldn't resist,
+The Giggle-grass tickles, a happy green twist!
+He rolled on the ground, in a fit of pure fun,
+His grumpiness vanished, before the day's done!
+19------
+So the Zizzle-Zazoo, with a mischievous grin,
+Had brought joy and laughter, to everyone within,
+The Gloopy-doo-Gloops, a happy green place,
+Where Giggle-grass grew, with a smile on its face!
+
+The moral's quite clear, as the story now ends,
+Even mischief can bring, happy amends!
+A giggle, a tickle, a bouncy green spree,
+Can change even grumps, for all the world to see!
+
+The Zizzle-Zazoo's prank, a delightful surprise!
+Giggle-grass growing, beneath sunny skies!
+What wacky adventure awaits us next door?
+A brand new escapade, to explore and adore!
+
+The next morn did dawn, a bright, shimmery sheen,
+With Snoofles all sparkling, a fantastical scene!
+But oh, what a clatter! A terrible fright!
+The Zoom-bees were buzzing, with all of their might!
+20------
+They buzzed and they zoomed, in a panicked, green swarm,
+Around a big puddle, a terrible storm!
+Of Gloopy-doo-Gloop, all sticky and goo,
+Had swallowed the river, a terrible hue!
+
+The Gloopy-doo-Gloop, thick, purple, and deep,
+Had gobbled the water, while everyone slept!
+The Whiffle-doo-Wiffles, all fluffy and white,
+Were terribly thirsty, a sorrowful sight!
+
+The Flump, with a frown, (though it quickly turned bright),
+Had an idea, a wonderfully light!
+He grabbed his big spoon, a Snoofle-sized scoop,
+And plunged it right in, to the Gloopy-doo-Gloop!
+
+He stirred and he swirled, with a giggle and grin,
+Adding Giggle-grass seeds, to thin it within!
+The seeds popped and fizzed, with a magical pop,
+And the Gloopy-doo-Gloop, began to all stop!
+21------
+It thinned and it bubbled, a purplish froth,
+Then turned into Fizzles, both north and then south!
+Pink, sparkly Fizzles, like bubbles so sweet,
+That popped with a giggle, a fizzy, pink treat!
+
+The Zoom-bees all drank, with a happy, sweet hum,
+The Whiffle-doo-Wiffles, each and every one!
+The Fizzles were bubbly, and tasted so grand,
+A magical drink, throughout the whole land!
+
+So the Flump, once so grumpy, a hero became,
+By using his wit, and his laughter's bright flame!
+He showed everyone there, with a smile and a cheer,
+That even Gloopy-doo-Gloop, held nothing to fear!
+
+The Fizzles all popped, a delightful display!
+The Gloopy-doo-Gloop gone, hooray, hooray!
+What fun will they have, this wonderful day?
+More stories to follow, hip, hip, hooray!
+22------
+The Fizzles all popped, with a fizzy pop-boom!
+The Whiffle-doo-Wiffles, all danced in the room!
+The Flump did a jig, with a skip and a hop,
+Then suddenly stopped, with a very loud STOP!
+
+For right in the middle, of all of the glee,
+A sign appeared, quite suddenly, you see!
+It shimmered and shone, with a magical gleam,
+A sign that proclaimed, END_STORY, it seems!
+
+The Zoom-bees all buzzed, a bewildered, sweet sound,
+As the Giggle-grass swayed, on the whimsical ground.
+The Zizzle-Zazoo chuckled, a slimy green laugh,
+"Our tale's at an end," it declared with a cha-cha!
+
+The grumpy old bear, who'd been giggling so free,
+Now sighed with a yawn, "Well, that's all there will be!"
+He lumbered away, with a sleepy-eyed frown,
+To dream of pink Fizzles, in Snuggle-town.
+23------
+The Whiffle-doo-Wiffles, all fluffy and white,
+Curled up for a nap, in the soft, starry night.
+The Flump snuggled down, with a smile and a sigh,
+And dreamed of next chapter, beneath the bright sky.
+
+So the story's now ended, our adventure is through,
+But memories linger, of all that we knew.
+Of Snoofles and Fizzles, and Gloopy-doo-Gloops,
+And mischievous Zizzles, and happy, green scoops!
+
+Remember the laughter, the giggles, the fun,
+Until we meet again, our whimsical run!
+Farewell, dear readers, until next we meet,
+In a land of pure whimsy, oh so incredibly sweet!
+
+I hope you enjoy, these short tiny books,
+About grumpy old bears and sniffeling zooks,
+If you want big fun and some great times,
+Read more Dr Foosloos Ridiculus Rhymes.
+24------
+</pre>    
+
+
+    </div>
+
+</body>
+</html>

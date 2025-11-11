@@ -1,0 +1,62 @@
+<!-- chat.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flask Codebase Chatbot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- For Prism.js syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-okaidia.min.css">
+</head>
+<body>
+    <div class="chat-container">
+        <h1>Flask Codebase Chatbot</h1>
+        <div id="chat-window">
+            <!-- Chat messages will appear here -->
+        </div>
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Ask something about the codebase...">
+            <button id="send-button">Send</button>
+        </div>
+    </div>
+
+    <!-- At the end of <body> -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script> <!-- Marked.js for Markdown to HTML -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" data-manual></script> <!-- Prism core, data-manual is important -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script> <!-- Autoloader for languages -->
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+<script>
+// In your chat.html's JavaScript
+async function saveCurrentChat(conversationHistoryArray) {
+    try {
+        const response = await fetch("{{ url_for('save_chat_route') }}", { // Use url_for if JS is in template
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                // If you use Flask-WTF CSRF protection, you'd add X-CSRFToken header here
+            },
+            body: JSON.stringify({ conversation: conversationHistoryArray }) // Key is "conversation"
+        });
+        const result = await response.json();
+        if (response.ok) {
+            console.log("Chat saved:", result.message, "Chat ID:", result.chat_id);
+            // You might want to store/display result.chat_id
+        } else {
+            console.error("Failed to save chat:", result.error);
+            alert("Error saving chat: " + result.error);
+        }
+    } catch (err) {
+        console.error("Network or other error saving chat:", err);
+        alert("Could not connect to server to save chat.");
+    }
+}
+
+// Example:
+// let currentMessages = [{user: "Hello"}, {bot: "Hi there!"}];
+// somewhere in your code, when you want to save:
+// saveCurrentChat(currentMessages);
+</script>
+
+</body>
+</html>

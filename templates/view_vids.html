@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Select Videos</title>
+    <style>
+        body { background-color: black; color: white; font-family: sans-serif; }
+        video { width: 300px; margin: 10px; }
+        .grid { display: flex; flex-wrap: wrap; }
+        .box { margin: 10px; text-align: center; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Select Videos to Merge</h1>
+        <a href="/">HOME</a><br />
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="error">{{ messages[0] }}</div>
+        {% endif %}
+    {% endwith %}
+
+    <form method="post" action="/merge_videos">
+        <div class="grid">
+            {% for video in videos %}
+            <div class="box">
+                <video src="{{ url_for('static', filename='results/' + video) }}" controls></video><br>
+                <input type="checkbox" name="video" value="{{ video }}"> {{ loop.index }}
+            </div>
+            {% endfor %}
+        </div>
+        <br>
+        <button type="submit">Merge Selected Videos</button>
+    </form>
+</body>
+</html>

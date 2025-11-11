@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ topic_display }} - Story View{% endblock %}
+
+{% block content %}
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ topic_display }}</li>
+      </ol>
+    </nav>
+    
+    <div class="mb-3">
+        <a href="{{ url_for('edit_segments_view', topic_clean=topic_clean) }}" class="btn btn-secondary btn-sm">Edit Story Segments</a>
+        <a href="{{ url_for('db_general_view', topic_clean=topic_clean) }}" class="btn btn-info btn-sm">View Database</a>
+    </div>
+
+    <h4>Full Story So Far:</h4>
+    <div class="story-content">
+        {% if full_story %}
+            {{ full_story }}
+        {% else %}
+            <p class="text-muted"><em>The story is just beginning...</em></p>
+        {% endif %}
+    </div>
+
+    <hr>
+
+    <h4>Continue the Story:</h4>
+    <form method="POST" action="{{ url_for('generate_story_segment', topic_clean=topic_clean) }}">
+        <div class="form-group">
+            <label for="user_guidance">Optional Guidance for the AI:</label>
+            <textarea class="form-control" id="user_guidance" name="user_guidance" rows="3" placeholder="e.g., Introduce a mysterious stranger, The weather should turn foul..."></textarea>
+        </div>
+        <button type="submit" name="action" value="continue_story" class="btn btn-custom mr-2">Continue (No Guidance)</button>
+        <button type="submit" name="action" value="continue_with_guidance" class="btn btn-primary mr-2">Continue with Guidance</button>
+        <button type="submit" name="action" value="end_story" class="btn btn-danger">End Story</button>
+    </form>
+
+    {% if last_two_entries %}
+    <hr>
+    <div class="mt-4">
+        <h5>Context for AI (Last two entries):</h5>
+        <div class="story-content" style="background-color: #e9ecef;">
+            {{ last_two_entries }}
+        </div>
+    </div>
+    {% endif %}
+{% endblock %}

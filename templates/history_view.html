@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat History - {{ chat_id }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='prism-okaidia.css') }}">
+</head>
+<body>
+    <div class="chat-container">
+        <h1>Chat History</h1>
+        <div class="timestamp">Chat ID: {{ chat_id }} | Saved at: {{ timestamp }}</div>
+
+        <div id="chat-window">
+            {% if conversation %}
+                {% for entry in conversation %}
+                    {% if entry.type == 'user' %}
+                        <div class="message user-message">
+                            <strong>You:</strong><br>
+                            {{ entry.content }}
+                        </div>
+                    {% elif entry.type == 'bot' %}
+                        <div class="message bot-message">
+                            <strong>Esperanza:</strong><br>
+                            {{ entry.content | safe }}
+                        </div>
+                    {% else %}
+                        <div class="message bot-message thinking">
+                            Unknown message type.
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <div class="message bot-message">
+                    No chat data available.
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="input-area">
+            <input type="text" placeholder="Chat viewer - input disabled here">
+            <button disabled>Send</button>
+            <button onclick="window.history.back()">Go Back</button>
+        </div>
+    </div>
+</body>
+</html>

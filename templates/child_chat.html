@@ -1,0 +1,43 @@
+child_chat.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Esperanza's AI Child Chat</title>
+    <style>
+        body {
+            background-color: #111;
+            color: #eee;
+            font-family: "Courier New", Courier, monospace;
+            padding: 20px;
+        }
+        #response {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #222;
+            border-left: 4px solid #4caf50;
+        }
+    </style>
+</head>
+<body>
+    <h1>Chat with Esperanza's AI Child</h1>
+    <input type="text" id="question" placeholder="Ask me something..." style="width: 60%;">
+    <button onclick="sendQuestion()">Ask</button>
+
+    <div id="response"></div>
+
+    <script>
+        async function sendQuestion() {
+            const question = document.getElementById('question').value;
+            const res = await fetch('/ask', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({question})
+            });
+
+            const data = await res.json();
+            document.getElementById('response').innerText = data.answer || data.error;
+        }
+    </script>
+</body>
+</html>

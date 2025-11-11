@@ -1,0 +1,141 @@
+<!-- templates/history_view.html (Updated) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat History - {{ chat_id }}</title>
+    <!-- For Prism.js syntax highlighting if you render sources as code -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-okaidia.min.css">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .message { margin-bottom: 15px; padding: 10px; border-radius: 8px; line-height: 1.6; }
+        .user-message { background-color: #e1f5fe; border-left: 5px solid #03a9f4; margin-left: 40px; text-align: left; /* Usually user messages are left aligned from their perspective */ }
+        .bot-message { background-color: #e8f5e9; border-left: 5px solid #4caf50; margin-right: 40px; }
+        .message strong { display: block; margin-bottom: 5px; }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: Consolas, monaco, monospace;
+            font-size: 0.95em;
+            background-color: #272822; /* Okaidia pre background */
+            color: #f8f8f2; /* Okaidia pre text color */
+            padding: 1em;
+            border-radius: 0.3em;
+            overflow-x: auto; /* Allow horizontal scrolling for long lines */
+        }
+        /* Ensure 'code' inside 'pre' inherits for Prism to work well */
+        pre code {
+            font-family: inherit;
+            font-size: inherit;
+            background: none; /* Prism applies its own background to spans */
+            padding: 0;
+        }
+        .metadata { font-size: 0.9em; color: #777; margin-bottom: 20px; }
+        .nav-links a { margin-right: 10px; text-decoration: none; color: #007bff; }
+        .nav-links a:hover { text-decoration: underline; }
+
+        .sources-container {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #ccc;
+        }
+        .sources-container strong { font-size: 0.9em; }
+        .source-item {
+            margin-top: 5px;
+            padding: 8px;
+            background-color: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        .source-item details summary { cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chat History</h1>
+        <div class="metadata">
+            <strong>Chat ID:</strong> {{ chat_id }}<br>
+            <strong>Saved:</strong> {{ timestamp }}
+        </div>
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}">Back to Main Chat</a> |
+            <a href="{{ url_for('search_chats_page') }}">Search Other Chats</a>
+        </div>
+        <hr>
+
+        {% if conversation %}
+            {% for entry in conversation %}
+                {% if entry.type == 'user' %}
+                    <div class="message user-message">
+                        <strong>You:</strong>
+                        <!-- User content is typically plain text, but if it could be markdown, you'd need marked.js here too -->
+                        <div class="message-text">{{ entry.content | nl2br }}</div>
+                    </div>
+                {% elif entry.type == 'bot' %}
+                    <div class="message bot-message">
+                        <strong>Bot:</strong>
+                        <!-- Assuming bot content can be markdown, we'd ideally render it.
+                             For simplicity here, showing as pre. If Marked.js is available
+                             on this page, you could use it. -->
+                        <div class="message-text">
+                            {{ entry.content | nl2br }} <!-- Simple display, or use marked.js if content is Markdown -->
+                            <!-- If you want to use marked.js here:
+                            <div class="markdown-content">{{ entry.content }}</div>
+                            <script>
+                                // If you have a class .markdown-content and marked.js loaded
+                                // document.querySelectorAll('.markdown-content').forEach(el => {
+                                // el.innerHTML = marked.parse(el.textContent || el.innerText);
+                                // });
+                            </script>
+                            -->
+                        </div>
+
+                        {% if entry.sources and entry.sources|length > 0 %}
+                            <div class="sources-container">
+                                <strong>Sources Used:</strong>
+                                {% for source in entry.sources %}
+                                    <div class="source-item">
+                                        <details>
+                                            <summary>
+                                                Source (App: {{ source.metadata.get('source_app', 'N/A') }}, Type: {{ source.metadata.get('type', 'N/A') }})
+                                            </summary>
+                                            <!-- Ensure the language class is correctly set -->
+                                            <pre><code class="language-{{ source.language | default('text') }}">{{ source.content }}</code></pre>
+                                        </details>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <!-- This case should ideally not be hit if data is consistent -->
+                    <div class="message">
+                        <em>Unknown entry type: {{ entry.type | default('N/A') }}
+                           <pre>{{ entry | tojson(indent=2) }}</pre>
+                        </em>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% else %}
+            <p>No conversation data found for this chat ID.</p>
+        {% endif %}
+    </div>
+
+    <!-- At the end of <body> for Prism.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" data-manual></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script>
+        // Manually trigger Prism highlighting after the page loads and content is rendered
+        document.addEventListener('DOMContentLoaded', (event) => {
+            if (typeof Prism !== 'undefined') {
+                Prism.highlightAll();
+            }
+        });
+        // If bot's main content is Markdown and you want to render it:
+        // You would also need to include marked.js and then run it on the .bot-message .message-text divs.
+    </script>
+</body>
+</html>

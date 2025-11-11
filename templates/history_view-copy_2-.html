@@ -1,0 +1,249 @@
+<!-- templates/history_view.html (Updated) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat History - {{ chat_id }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-okaidia.min.css">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .message { margin-bottom: 15px; padding: 10px; border-radius: 8px; line-height: 1.6; }
+        .user-message { background-color: #e1f5fe; border-left: 5px solid #03a9f4; margin-left: 40px; text-align: left; }
+        .bot-message { background-color: #e8f5e9; border-left: 5px solid #4caf50; margin-right: 40px; }
+        .message strong { display: block; margin-bottom: 5px; }
+        pre { white-space: pre-wrap; word-wrap: break-word; font-family: Consolas, monaco, monospace; font-size: 0.95em; background-color: #272822; color: #f8f8f2; padding: 1em; border-radius: 0.3em; overflow-x: auto; }
+        pre code { font-family: inherit; font-size: inherit; background: none; padding: 0; }
+        .metadata { font-size: 0.9em; color: #777; margin-bottom: 20px; }
+        .nav-links a, .action-buttons button { margin-right: 10px; text-decoration: none; color: #007bff; padding: 8px 12px; border: 1px solid #007bff; border-radius: 4px; background-color: white; cursor: pointer; }
+        .nav-links a:hover, .action-buttons button:hover { background-color: #f0f0f0; }
+        .action-buttons { margin-top: 15px; margin-bottom: 15px; }
+
+        /* Styles for the modal (copied from chat.html context) */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4); padding-top: 60px; }
+        .modal-content { background-color: #fefefe; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 60%; border-radius: 8px; box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2); }
+        .modal-content h2 { margin-top: 0; }
+        .modal-content textarea { width: 98%; min-height: 200px; margin-bottom: 10px; padding: 10px; font-family: monospace; }
+        .modal-content input[type="text"], .modal-content select { width: calc(50% - 10px); padding: 8px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        .modal-content button { padding: 10px 15px; margin-right: 10px; border-radius: 4px; cursor: pointer; }
+        .modal-save-button { background-color: #4CAF50; color: white; border: none; }
+        .modal-cancel-button { background-color: #f44336; color: white; border: none; }
+        .close-modal { color: #aaa; float: right; font-size: 28px; font-weight: bold; }
+        .close-modal:hover, .close-modal:focus { color: black; text-decoration: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chat History</h1>
+        <div class="metadata">
+            <strong>Chat ID:</strong> {{ chat_id }}<br>
+            <strong>Saved:</strong> {{ timestamp }}
+        </div>
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}">Back to Main Chat</a> |
+            <a href="{{ url_for('search_chats_page') }}">Search Other Chats</a>
+        </div>
+
+        <!-- New Action Button -->
+        <div class="action-buttons">
+            <button id="open-save-text-modal-button-history">Save This View to File</button>
+        </div>
+        <hr>
+
+        <!-- Div to capture the displayed conversation -->
+        <div id="displayed-conversation-content">
+            {% if conversation %}
+                {% for entry in conversation %}
+                    {% if entry.type == 'user' %}
+                        <div class="message user-message">
+                            <strong>You:</strong>
+                            <div class="message-text">{{ entry.content | nl2br }}</div>
+                        </div>
+                    {% elif entry.type == 'bot' %}
+                        <div class="message bot-message">
+                            <strong>Bot:</strong>
+                            <div class="message-text">
+                                <!-- If bot content is Markdown, it should be rendered here.
+                                     For simplicity, using nl2br. For actual Markdown, you'd
+                                     need marked.js and a script to process it. -->
+                                {{ entry.content | nl2br }}
+                            </div>
+                            {% if entry.sources and entry.sources|length > 0 %}
+                                <div class="sources-container">
+                                    <strong>Sources Used:</strong>
+                                    {% for source in entry.sources %}
+                                        <div class="source-item">
+                                            <details>
+                                                <summary>
+                                                    Source (App: {{ source.metadata.get('source_app', 'N/A') }}, Type: {{ source.metadata.get('type', 'N/A') }})
+                                                </summary>
+                                                <pre><code class="language-{{ source.language | default('text') }}">{{ source.content }}</code></pre>
+                                            </details>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="message">
+                            <em>Unknown entry type: {{ entry.type | default('N/A') }}
+                               <pre>{{ entry | tojson(indent=2) }}</pre>
+                            </em>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <p>No conversation data found for this chat ID.</p>
+            {% endif %}
+        </div> <!-- End of displayed-conversation-content -->
+    </div>
+
+    <!-- Modal for saving text/code (same structure as in chat.html) -->
+    <div id="save-text-modal-history" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-save-text-modal-button-history">&times;</span>
+            <h2>Save Displayed Content to File</h2>
+            <div>
+                <label for="text-to-save-content-history">Content to Save (HTML):</label>
+                <textarea id="text-to-save-content-history" placeholder="Displayed content will appear here..."></textarea>
+            </div>
+            <div>
+                <label for="text-to-save-filename-history">Filename (without extension):</label>
+                <input type="text" id="text-to-save-filename-history" placeholder="e.g., chat_view_{{chat_id}}">
+            </div>
+            <div>
+                <label for="text-to-save-filetype-history">File Type:</label>
+                <select id="text-to-save-filetype-history">
+                    <option value="html" selected>HTML Document (.html)</option>
+                    <option value="txt">Plain Text (.txt)</option>
+                    <!-- Add other types if needed, but HTML is primary for full view -->
+                </select>
+            </div>
+            <div>
+                <button id="modal-save-text-button-history" class="modal-save-button">Save File</button>
+                <button id="modal-cancel-save-text-button-history" class="modal-cancel-button">Cancel</button>
+            </div>
+            <div id="save-text-modal-status-history" style="margin-top:10px; font-weight:bold;"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" data-manual></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <!-- If your bot messages use Markdown and you want them rendered in this view: -->
+    <!-- <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script> -->
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            // Manually trigger Prism highlighting for sources
+            if (typeof Prism !== 'undefined') {
+                Prism.highlightAll();
+            }
+
+            // If using marked.js for bot messages:
+            // const botMessageTexts = document.querySelectorAll('.bot-message .message-text');
+            // botMessageTexts.forEach(el => {
+            //     if (typeof marked !== 'undefined') {
+            //         el.innerHTML = marked.parse(el.innerHTML); // Assuming innerHTML contains the raw markdown
+            //     }
+            // });
+
+
+            // --- JavaScript for Save Text/Code Modal on History Page ---
+            const openModalButton = document.getElementById('open-save-text-modal-button-history');
+            const modal = document.getElementById('save-text-modal-history');
+            const closeModalButton = document.getElementById('close-save-text-modal-button-history');
+            const contentTextarea = document.getElementById('text-to-save-content-history');
+            const filenameInput = document.getElementById('text-to-save-filename-history');
+            const filetypeSelect = document.getElementById('text-to-save-filetype-history');
+            const saveButton = document.getElementById('modal-save-text-button-history');
+            const cancelButton = document.getElementById('modal-cancel-save-text-button-history');
+            const statusDiv = document.getElementById('save-text-modal-status-history');
+            const displayedContentDiv = document.getElementById('displayed-conversation-content');
+
+            if (openModalButton && modal && closeModalButton && displayedContentDiv) {
+                openModalButton.addEventListener('click', () => {
+                    modal.style.display = 'block';
+                    statusDiv.textContent = '';
+                    if (displayedContentDiv) {
+                        // Get the innerHTML of the conversation content div
+                        // This will include all the rendered HTML for the chat messages
+                        contentTextarea.value = displayedContentDiv.innerHTML;
+                    } else {
+                        contentTextarea.value = "Error: Could not find conversation content to copy.";
+                    }
+                    filenameInput.value = `chat_history_{{ chat_id | e }}`; // Pre-fill filename, escape chat_id
+                    filetypeSelect.value = 'html'; // Default to HTML for full view
+                });
+
+                closeModalButton.addEventListener('click', () => {
+                    modal.style.display = 'none';
+                });
+
+                cancelButton.addEventListener('click', () => {
+                    modal.style.display = 'none';
+                });
+
+                window.addEventListener('click', (event) => {
+                    if (event.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+
+                if (saveButton) {
+                    saveButton.addEventListener('click', async () => {
+                        const contentToSave = contentTextarea.value;
+                        const filenameBase = filenameInput.value.trim();
+                        const filetype = filetypeSelect.value;
+
+                        if (!filenameBase) {
+                            statusDiv.textContent = 'Error: Filename is required.';
+                            statusDiv.style.color = 'red';
+                            return;
+                        }
+                        if (!/^[a-zA-Z0-9_.-]+$/.test(filenameBase)) {
+                             statusDiv.textContent = 'Error: Filename contains invalid characters.';
+                             statusDiv.style.color = 'red';
+                             return;
+                        }
+
+                        statusDiv.textContent = 'Saving...';
+                        statusDiv.style.color = 'blue';
+
+                        try {
+                            // Use url_for to get the correct endpoint URL
+                            const response = await fetch("{{ url_for('save_text_file_route') }}", {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    content: contentToSave,
+                                    filename: filenameBase,
+                                    file_type: filetype
+                                })
+                            });
+                            const result = await response.json();
+                            if (response.ok) {
+                                statusDiv.textContent = `Success: ${result.message} (Saved as ${result.filename})`;
+                                statusDiv.style.color = 'green';
+                                setTimeout(() => {
+                                   if (modal.style.display === 'block') {
+                                        modal.style.display = 'none';
+                                   }
+                                }, 3000);
+                            } else {
+                                statusDiv.textContent = `Error: ${result.error || 'Failed to save file.'}`;
+                                statusDiv.style.color = 'red';
+                            }
+                        } catch (err) {
+                            console.error("Error saving text file from history view:", err);
+                            statusDiv.textContent = 'Error: Client-side error during save.';
+                            statusDiv.style.color = 'red';
+                        }
+                    });
+                }
+            } else {
+                console.warn("Modal elements for saving from history view not all found.");
+            }
+        });
+    </script>
+</body>
+</html>

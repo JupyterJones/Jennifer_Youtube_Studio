@@ -1,0 +1,36 @@
+<!-- templates/chat.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flask Codebase Chatbot</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='esperanza_flash_dark.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='prism-okaidia.css') }}">
+</head>
+<body>
+    <div class="chat-container">
+        <h1>Flask Codebase Chatbot</h1>
+        <a href ="/search_history">SEARCH HISTORY</a>&nbsp;&nbsp;&nbsp;&nbsp; <a href ="/seed_interface">ADD SEEDED TEXT</a>
+        <div id="chat-window">
+            <!-- Chat messages will appear here -->
+        </div>
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Ask something about the codebase...">
+            <button id="send-button">Send</button>
+            <!-- !!! ADD THE SAVE CHAT BUTTON HERE !!! -->
+            <button id="save-chat-button">Save Chat</button>
+        </div>
+    </div>
+
+    <!-- At the end of <body> -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" data-manual></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+    <!-- The saveCurrentChat function defined in chat.html was illustrative for how it *could* be called.
+         The primary mechanism for saving was intended to be via the button click handled in chat.js.
+         You can remove the inline saveCurrentChat function from chat.html if chat.js handles all saving. -->
+</body>
+</html>

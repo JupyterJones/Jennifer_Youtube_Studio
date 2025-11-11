@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Conversation {{ chat_id }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='esperanza_flash_dark.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='prism-okaidia.css') }}">
+
+</head>
+<body>
+    <h1>Conversation Log</h1>
+<div class="nav-links">
+            <a href="{{ url_for('index') }}">Back to Main Chat</a>
+        </div>
+    {% for msg in conversation %}
+        <div class="message {{ msg.type }}">
+            <strong>{{ msg.type|capitalize }}:</strong>
+            <pre>{{ msg.content }}</pre>
+
+            {% if msg.sources %}
+                <div><strong>Sources:</strong>
+                    <ul>
+                        {% for src in msg.sources %}
+                            <li><pre>{{ src.content }}</pre></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<title>MP3 Ready</title>
+<head>
+  <style> /* Basic styles for alerts */
+    .flashes { list-style-type: none; padding: 0; }
+    .alert { padding: 10px; margin-bottom: 10px; border: 1px solid transparent; border-radius: 4px; }
+    .alert-success { color: #155724; background-color: #d4edda; border-color: #c3e6cb; }
+  </style>
+</head>
+<body style="background-color:darkred;">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  <h2 style="color: #00ff99;">🎧 Your MP3 file is ready: {{ audio_filename }}</h2>
+  <audio controls>
+      <source src="{{ audio_url }}" type="audio/mpeg">
+      Your browser does not support the audio element.
+  </audio>
+  <br><br>
+  <a href="{{ audio_url }}" download="{{ audio_filename }}" style="color: #99ffff; font-size: 1.2em;">⬇️ Download MP3</a>
+  <br><br>
+  <a href="{{ url_for('convert_audio_to_mp3') }}" style="color: #ccffcc;">🔁 Convert Another</a>
+  <br><br>
+  <a href="{{ url_for('index') }}" style="color: #ccffcc;">🏠 Back to Main</a>
+</body>
+</html>

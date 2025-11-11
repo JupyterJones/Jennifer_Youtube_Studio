@@ -1,0 +1,9 @@
+flask
+Pillow
+moviepy
+icecream
+requests
+soundfile
+numpy
+werkzeug
+balacoon-tts

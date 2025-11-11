@@ -1,0 +1,205 @@
+<!--  four_images.html__-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Video from Text & 4 Images</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Orbitron', sans-serif;
+      background: radial-gradient(circle at center, #1e1b4b 0%, #111827 100%);
+      color: #e0e7ff;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2.5rem;
+      border-radius: 1rem;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      box-shadow: 0 0 30px rgba(59, 130, 246, 0.4);
+      border: 1px solid #3b82f6;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #93c5fd;
+    }
+
+    input[type="file"],
+    textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #3b82f6;
+      border-radius: 0.5rem;
+      background: #1e293b;
+      color: #e0e7ff;
+      margin-bottom: 1.25rem;
+    }
+
+    textarea {
+      min-height: 120px;
+    }
+
+    button {
+      background: linear-gradient(to right, #3b82f6, #9333ea);
+      color: white;
+      font-weight: bold;
+      padding: 0.75rem 1.75rem;
+      border: none;
+      border-radius: 0.5rem;
+      box-shadow: 0 0 12px #6366f1, 0 0 24px #8b5cf6;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background: linear-gradient(to right, #6366f1, #9333ea);
+    }
+
+    button:disabled {
+      background-color: #4b5563;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .message {
+      padding: 1rem;
+      margin-top: 1rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+    }
+
+    .message.error {
+      background-color: #7f1d1d;
+      border: 2px solid #ef4444;
+      color: #fecaca;
+    }
+
+    .message.loading {
+      background-color: #1e3a8a;
+      border: 2px solid #60a5fa;
+      color: #bfdbfe;
+    }
+
+    video {
+      width: 100%;
+      max-width: 540px;
+      border-radius: 0.5rem;
+      border: 2px solid #3b82f6;
+      box-shadow: 0 0 20px #3b82f6;
+      background-color: black;
+      display: block;
+      margin: 2rem auto 0 auto;
+    }
+
+    h1 {
+      text-shadow: 0 0 8px #60a5fa, 0 0 16px #3b82f6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="text-4xl text-center font-bold mb-8">Create Video from Text & 4 Images</h1>
+
+    {% include 'menu.html' %}
+<br/><br/>
+<a href ="http://192.168.1.100:5000/delete_mp4s">Delete MP4s</a>
+<br/><br/>
+    <form id="videoForm" method="POST" enctype="multipart/form-data">
+      <div>
+        <label for="text_to_speak">Text for Audio:</label>
+        <textarea id="text_to_speak" name="text_to_speak" required placeholder="Type something brilliant..."></textarea>
+      </div>
+
+      <div>
+        <label for="image1">First Image (Initial silence & 1st quarter of audio):</label>
+        <input type="file" id="image1" name="image1" accept="image/*" required />
+      </div>
+
+      <div>
+        <label for="image2">Second Image (2nd quarter of audio):</label>
+        <input type="file" id="image2" name="image2" accept="image/*" required />
+      </div>
+
+      <div>
+        <label for="image3">Third Image (3rd quarter of audio):</label>
+        <input type="file" id="image3" name="image3" accept="image/*" required />
+      </div>
+
+      <div>
+        <label for="image4">Fourth Image (4th quarter of audio & Final silence):</label>
+        <input type="file" id="image4" name="image4" accept="image/*" required />
+      </div>
+
+      <div class="text-center mt-6">
+        <button type="submit" id="submit_button">✨ Generate Video ✨</button>
+      </div>
+    </form>
+
+    <div id="loading_message" class="message loading" style="display: none;">
+      Processing... Please wait. Esperanza is casting her magic.
+    </div>
+
+    <div id="error_message" class="message error" style="display: none;"></div>
+
+    <div id="video_container" style="display: none;">
+      <video style="width:300px;height:auto;" id="result_video" controls>
+        Your browser does not support the video tag.
+      </video>
+    </div>
+  </div>
+
+  <script>
+    const videoForm = document.getElementById('videoForm');
+    const submitButton = document.getElementById('submit_button');
+    const loadingMessage = document.getElementById('loading_message');
+    const errorMessageDiv = document.getElementById('error_message');
+    const videoContainer = document.getElementById('video_container');
+    const resultVideo = document.getElementById('result_video');
+
+    videoForm.addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      submitButton.disabled = true;
+      loadingMessage.style.display = 'block';
+      errorMessageDiv.style.display = 'none';
+      videoContainer.style.display = 'none';
+      resultVideo.src = '';
+
+      const formData = new FormData(videoForm);
+
+      try {
+        const response = await fetch('/four_images', {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!response.ok) throw new Error('Failed to generate video.');
+
+        const data = await response.json();
+
+        if (data.video_url) {
+          resultVideo.src = data.video_url;
+          videoContainer.style.display = 'block';
+        } else {
+          throw new Error('Video URL not found in response.');
+        }
+      } catch (error) {
+        errorMessageDiv.textContent = error.message;
+        errorMessageDiv.style.display = 'block';
+      } finally {
+        loadingMessage.style.display = 'none';
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

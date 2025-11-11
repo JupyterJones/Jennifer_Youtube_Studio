@@ -1,0 +1,31 @@
+<-- convert_audio.html  -->
+<!doctype html>
+<title>Upload and Convert Audio</title>
+<head>
+  <style> /* Basic styles for alerts */
+    .flashes { list-style-type: none; padding: 0; }
+    .alert { padding: 10px; margin-bottom: 10px; border: 1px solid transparent; border-radius: 4px; }
+    .alert-success { color: #155724; background-color: #d4edda; border-color: #c3e6cb; }
+    .alert-error { color: #721c24; background-color: #f8d7da; border-color: #f5c6cb; }
+    .alert-warning { color: #856404; background-color: #fff3cd; border-color: #ffeeba; }
+    .alert-info { color: #0c5460; background-color: #d1ecf1; border-color: #bee5eb; }
+  </style>
+</head>
+<body style="background-color:darkred;">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  <h1 style="color: #00ffff;">🎙️ Upload Audio (AAC, M4A, WAV, MP4 Audio) to Convert to MP3</h1>
+  <form method=post enctype=multipart/form-data action="{{ url_for('convert_audio_to_mp3') }}">
+    <input type=file name="audio_file_to_convert" accept=".aac,.m4a,.wav,.mp4">
+    <input type=submit value="Upload and Convert">
+  </form>
+  <p><a href="{{ url_for('index') }}" style="color: #ccffcc;">Back to Main</a></p>
+</body>
+</html>

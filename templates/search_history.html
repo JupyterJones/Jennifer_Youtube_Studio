@@ -1,0 +1,54 @@
+<!-- templates/search_history.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Search Chat History</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='prism-okaidia.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Search Chat History</h1>
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}">Back to Main Chat</a>
+        </div>
+        <hr>
+
+        <form method="GET" action="{{ url_for('search_chats_page') }}">
+            <input type="text" name="q" placeholder="Enter search term (e.g., a keyword, part of a message)" value="{{ query or '' }}">
+            <button type="submit">Search</button>
+        </form>
+
+        {% if error_message %}
+            <p class="error">{{ error_message }}</p>
+        {% endif %}
+
+        {% if query %}
+            <h2>Results for "{{ query }}"</h2>
+            {% if results %}
+                <p>Found {{ results|length }} chat(s).</p>
+                {% for res in results %}
+                    <div class="result-item">
+                        <h3>
+                            <a href="{{ url_for('view_conversation', chat_id=res.id) }}">
+                                Chat ID: {{ res.id }}
+                            </a>
+                        </h3>
+                        <p class="timestamp"><strong>Timestamp:</strong> {{ res.timestamp }}</p>
+                        {% if res.snippet %}
+                            <p class="snippet"><strong>Snippet:</strong> {{ res.snippet }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                 {% if not error_message %} <!-- Only show 'no chats found' if there wasn't a search error -->
+                    <p>No chats found matching your query.</p>
+                 {% endif %}
+            {% endif %}
+        {% elif not error_message %} <!-- Initial page load, no query yet -->
+            <p>Enter a term above to search your chat history.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

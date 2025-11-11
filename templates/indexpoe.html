@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Stories Overview{% endblock %}
+
+{% block content %}
+    <h3>Create New Story</h3>
+    <form method="POST" action="{{ url_for('index') }}" class="mb-4">
+        <div class="form-group">
+            <label for="topic">Story Topic:</label>
+            <input type="text" class="form-control" id="topic" name="topic" required>
+        </div>
+        <button type="submit" class="btn btn-custom">Create or Open Story</button>
+    </form>
+
+    <h3>Existing Stories</h3>
+    {% if stories %}
+        <ul class="list-group">
+            {% for story in stories %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ story.display }}
+                <a href="{{ url_for('story_view', topic_clean=story.clean) }}" class="btn btn-sm btn-outline-custom">View & Continue</a>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No stories found. Create one above!</p>
+    {% endif %}
+{% endblock %}
