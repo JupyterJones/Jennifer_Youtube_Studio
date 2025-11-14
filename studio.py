@@ -844,7 +844,7 @@ def merge():
 def serve_video(filename): # Source videos for merging (if needed to be served directly)
     return send_from_directory(VIDEO_DIRECTORY, filename)
 
-IMAGE_DIRECTORY = "./static/images"
+IMAGE_DIRECTORY = "./static/sized_images"
 COMPUTER_IMAGE_DIRECTORY = "./static/computer_images"
 
 # -------------------------------------------------
@@ -1027,7 +1027,7 @@ def upload_media():
 def make_avatar():
     try:
         #/home/jack/Desktop/effects/make_avatar.py
-        script_path="/home/jack/Desktop/effects/make_avatar.py"
+        script_path="/home/jack/Desktop/Jennifer_Youtube_Studio/static/Wav2Lip-master/makeavatar"
         result = subprocess.run(
         ['/home/jack/miniconda3/envs/PY39/bin/python', script_path],
         stdout=subprocess.PIPE,
@@ -1035,18 +1035,18 @@ def make_avatar():
         text=True,
         check=True
         )
-        mp4_file ="static/output/result_oct20.mp4"
+        mp4_file ="/home/jack/Desktop/Jennifer_Youtube_Studio/static/temp_exp/avatarX.mp4"
         return render_template('avatar.html', mp4_file=mp4_file)
     except subprocess.CalledProcessError as e:
         ic(e.stderr)
-        mp4_file ="static/output/result_oct20.mp4"
+        mp4_file ="/home/jack/Desktop/Jennifer_Youtube_Studio/static/temp_exp/avatarX.mp4"
         return render_template('avatar.html', mp4_file=mp4_file)
 
 @app.route('/avatar')
 def avatar():
     try:
         #/home/jack/Desktop/effects/make_avatar.py
-        script_path="/home/jack/Desktop/effects/make_avatar.py"
+        script_path="/home/jack/Desktop/Jennifer_Youtube_Studio/static/Wav2Lip-master/makeavatar"
         result = subprocess.run(
         ['/home/jack/miniconda3/envs/PY39/bin/python', script_path],
         stdout=subprocess.PIPE,
@@ -1054,11 +1054,11 @@ def avatar():
         text=True,
         check=True
         )
-        mp4_file ="static/output/result_oct20.mp4"
+        mp4_file ="/home/jack/Desktop/Jennifer_Youtube_Studio/static/temp_exp/avatarX.mp4"
         return render_template('avatar.html', mp4_file=mp4_file)
     except subprocess.CalledProcessError as e:
         ic(e.stderr)
-        mp4_file ="static/output/result_oct20.mp4"
+        mp4_file ="/home/jack/Desktop/Jennifer_Youtube_Studio/static/temp_exp/avatarX.mp4"
         return render_template('avatar.html', mp4_file=mp4_file)
 
 
@@ -1720,4 +1720,4 @@ def save_overlay():
     return jsonify({"status":"ok","result":result_name})
     
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5300)
+    app.run(debug=True, host='0.0.0.0', port=5100)

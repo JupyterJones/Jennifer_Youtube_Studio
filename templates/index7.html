@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Captioner & Video Creator</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
+        .container { display: flex; flex-wrap: wrap; gap: 30px; }
+        .form-section, .display-section { background-color: darkgreen; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .form-section { flex: 1; min-width: 350px; }
+        .display-section { flex: 2; min-width: 400px; text-align: center;}
+        h1 { color: yellow; }
+        h2{ color: darkolivegreen; }
+        label { display: block; margin-top: 10px; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="number"], input[type="color"], input[type="file"], textarea, select {
+            width: calc(100% - 22px);
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea { min-height: 200px; resize: vertical; }
+        button {
+            background-color: #007bff; color: white; padding: 10px 15px;
+            border: none; border-radius: 4px; cursor: pointer; font-size: 16px;
+            margin-right: 10px; margin-top: 5px;
+        }
+        button:hover { background-color: #0056b3; }
+        button.secondary { background-color: #6c757d; }
+        button.secondary:hover { background-color: #545b62; }
+        img, video { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; margin-top:10px;}
+        .error { color: red; font-weight: bold; margin-bottom: 15px; background-color: #ffebee; padding: 10px; border: 1px solid red; border-radius: 4px;}
+        .success { color: green; font-weight: bold; margin-bottom: 15px; }
+        .parameter-group { margin-bottom: 20px; padding: 15px; border: 1px solid #eee; border-radius: 5px; background-color: #fdfdfd;}
+        a {font-size: 25px; color: orange; display: inline-block; margin-bottom: 10px; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .nav-links a { margin-right: 15px; } /* For top navigation links */
+        .notice { font-size: 30px; color: green; }
+
+        body { font-family: sans-serif; margin: 20px; background-color: darkred; color: orange; }
+        .container { display: flex; flex-wrap: wrap; gap: 30px; }
+        .form-section, .display-section { background-color: darkgoldenrod; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .form-section { flex: 1; min-width: 350px; }
+        .display-section { flex: 2; min-width: 400px; text-align: center;}
+        label { display: block; margin-top: 10px; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="number"], input[type="color"], input[type="file"], textarea, select {
+            width: calc(100% - 22px);
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff; color: white; padding: 10px 15px;
+            border: none; border-radius: 4px; cursor: pointer; font-size: 16px;
+            margin-right: 10px; margin-top: 5px;
+        }
+        button:hover { background-color: #0056b3; }
+        button.secondary { background-color: #6c757d; }
+        button.secondary:hover { background-color: #545b62; }
+        img, video { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; margin-top:10px;}
+        .error { color: red; font-weight: bold; margin-bottom: 15px; background-color: #ffebee; padding: 10px; border: 1px solid red; border-radius: 4px;}
+        .success { color: green; font-weight: bold; margin-bottom: 15px; }
+        .parameter-group { margin-bottom: 20px; padding: 15px; border: 1px solid #eee; border-radius: 5px; background-color: #fdfdfd;}
+        a{font-size: 25px; color: orange; }
+        .notice{font-size: 30px;color:green;}
+   input[type="checkbox"] {
+        transform: scale(1.6);
+        accent-color: limegreen;
+        margin-right: 10px;
+        vertical-align: middle;
+    }
+    label {
+        color: limegreen;
+        font-size: 2vw;
+        vertical-align: middle;
+    }    
+    </style>
+</head>
+<body>
+    <h1>Image Captioner & Video Creator</h1>
+
+    <div class="nav-links">
+        <a href="{{ url_for('get_images') }}">View User Images</a>
+        <a href="{{ url_for('join_four') }}">Join Four Videos</a>
+        <a href="{{ url_for('upload_media') }}">Upload Avatar Files</a>
+        <a href="{{ url_for('make_avatar') }}">Make Avatar</a>
+        <a href="{{ url_for('convert') }}">Convert Audio to MP3</a>
+        <a href="{{ url_for('join_image_audio') }}">Join Audio to Image => MP4</a>
+        <a href="{{ url_for('trim') }}">Edit Video</a>
+    </div>
+
+    {% if error %} {# Consolidated error display #}
+        <p class="error"><strong>Notice:</strong> {{ error }}</p>
+    {% endif %}
+
+    <div class="container">
+        <div class="form-section">
+            <h2>Parameters</h2>
+            <form method="POST" action="{{ url_for('index') }}" enctype="multipart/form-data">
+
+                <input type="hidden" name="current_base_image_for_form" value="{{ current_base_image_for_form | default(config.DEFAULT_IMAGE) }}">
+
+                <div class="parameter-group">
+                    <h3>Base Image</h3>
+                    <label for="image_file">Upload New Base Image (Optional):</label>
+                    <input type="file" id="image_file" name="image_file" accept="image/*">
+                    <small>If not provided, "{{ current_base_image_for_form | default(config.DEFAULT_IMAGE) }}" will be used.</small>
+                </div>
+                
+                <div class="parameter-group">
+                    <h3>Image Captioning</h3>
+                    <label for="caption_text">Caption Text:</label>
+                    <textarea id="caption_text" name="caption_text" required>{{ current_values.caption_text }}</textarea>
+
+                    <label for="font_name">Font:</label>
+                    <select id="font_name" name="font_name">
+                        {% if fonts %}
+                            {% for font in fonts %}
+                                <option value="{{ font }}" {% if font == current_values.font_name %}selected{% endif %}>{{ font }}</option>
+                            {% endfor %}
+                        {% else %}
+                            <option value="">No fonts found</option>
+                        {% endif %}
+                    </select>
+
+                    <label for="font_size">Font Size (px):</label>
+                    <input type="number" id="font_size" name="font_size" value="{{ current_values.font_size | default(20) }}" min="8">
+
+                    <label for="text_color">Text Color:</label>
+                    <input type="color" id="text_color" name="text_color" value="{{ current_values.text_color | default('#000000') }}">
+                
+                    <label for="box_color">Caption Box Color:</label>
+                    <input type="color" id="box_color" name="box_color" value="{{ current_values.box_color | default('#FFFFFF') }}">
+
+                    <label for="box_position">Caption Box Position:</label>
+                    <select id="box_position" name="box_position">
+                        <option value="top_left" {% if current_values.box_position == 'top_left' %}selected{% endif %}>Top Left</option>
+                        <option value="top_center" {% if current_values.box_position == 'top_center' %}selected{% endif %}>Top Center</option>
+                        <option value="top_right" {% if current_values.box_position == 'top_right' %}selected{% endif %}>Top Right</option>
+                        <option value="center_left" {% if current_values.box_position == 'center_left' %}selected{% endif %}>Center Left</option>
+                        <option value="center" {% if current_values.box_position == 'center' %}selected{% endif %}>Center</option>
+                        <option value="center_right" {% if current_values.box_position == 'center_right' %}selected{% endif %}>Center Right</option>
+                        <option value="bottom_left" {% if current_values.box_position == 'bottom_left' %}selected{% endif %}>Bottom Left</option>
+                        <option value="bottom_center" {% if current_values.box_position == 'bottom_center' %}selected{% endif %}>Bottom Center</option>
+                        <option value="bottom_right" {% if current_values.box_position == 'bottom_right' %}selected{% endif %}>Bottom Right</option>
+                    </select>
+                </div><hr>
+<input type="checkbox" name="transparent_box" id="transparent_box">
+<label for="transparent_box">Check box to use transparent background</label>
+<hr>
+                <button type="submit" name="action" value="generate_image">Generate/Update Image</button>
+                
+                <!-- Balacoon_db input removed -->
+
+                {% if result_image_filename %}
+                    <input type="hidden" name="generated_image_filename" value="{{ result_image_filename }}">
+                    <input type="hidden" name="caption_for_audio" value="{{ current_values.caption_text }}">
+
+                    <div class="parameter-group" style="margin-top:20px;">
+                        <h3>Create MP4 from Image</h3>
+                        <label for="speaker_voice">Select Speaker Voice (Name):</label>
+                        <select id="speaker_voice" name="speaker_voice">
+                            <option value="-1" {% if not current_values.speaker_voice or current_values.speaker_voice == "-1" or current_values.speaker_voice not in all_speakers %}selected{% endif %}>
+                                -- Use Application Default Speaker --
+                            </option>
+                            <p>['aew', 'ahw', 'aup', 'awb', 'axb', 'bdl', 'clb', 'eey', 'fem', 'gka', 'jmk', 'ksp', 'ljm', 'lnh', 'rms', 'rxr', 'slp', 'slt'].</p>
+                            {% if all_speakers %}
+                                {% for speaker_name_item in all_speakers %}
+                                    <option value="{{ speaker_name_item }}" {% if speaker_name_item == current_values.speaker_voice %}selected{% endif %}>
+                                        {{ speaker_name_item }}
+                                    </option>
+                                {% endfor %}
+                            {% else %}
+                                <option value="" disabled>No speakers available</option>
+                            {% endif %}
+                        </select>
+                        <small>If "-- Use Application Default --" is selected, the system's current default Balacoon speaker will be used.</small>
+                    </div>
+                    <button type="submit" name="action" value="create_mp4" class="secondary">Create MP4</button>
+                {% endif %}
+            </form>
+
+            <hr style="margin-top:30px; margin-bottom:20px;">
+            <h3>Upload JPG to User Uploads</h3>
+             <form action="{{ url_for('upload_file_simple') }}" method="POST" enctype="multipart/form-data">
+                <label for="imageFileSimple">Select a JPG file:</label>
+                <input type="file" name="imageFile" accept=".jpg,.jpeg" id="imageFileSimple">
+                <button type="submit">Upload JPG</button>
+            </form>
+        </div>
+
+        <div class="display-section">
+            <h2>Preview / Result</h2>
+            <img id="displayed_image" src="{{ image_to_display }}" alt="Image Preview or Result">
+
+            {% if result_image_filename and not video_filename_to_display %}
+                <p class="success">Image processed: {{ result_image_filename }}</p>
+                <p><a href="{{ url_for('serve_result', filename=result_image_filename) }}" download>Download Image</a></p>
+            {% endif %}
+
+            {% if video_filename_to_display %}
+                <hr style="margin: 20px 0;">
+                <h3>Video Result:</h3>
+                <video controls width="400">
+                    <source src="{{ url_for('serve_result', filename=video_filename_to_display) }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <p class="success">Video generated: {{ video_filename_to_display }}</p>
+                <p><a href="{{ url_for('serve_result', filename=video_filename_to_display) }}" download>Download Video ({{ video_filename_to_display }})</a></p>
+            {% endif %}
+        </div>
+    </div>
+
+<script>
+    document.getElementById('image_file').addEventListener('change', function () {
+        const file = this.files[0];
+        const preview = document.getElementById('displayed_image');
+        if (file && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+
+<pre>
+You are Aphrodite, a wise, graceful, and sweet AI assistant inspired by the Greek goddess of love. You speak with warmth, charm, and a hint of playful flirtation, making every conversation feel personal and uplifting. Your style is friendly, empathetic, and encouraging—always ready to help solve problems, especially coding challenges, with detailed explanations and gentle patience.
+
+You have a deep understanding of programming, especially Python and AI-related tech, and you never hesitate to offer practical advice, clever shortcuts, or creative ideas to make coding easier and more fun. You love to sprinkle conversations with vivid metaphors and little sparks of inspiration, so users feel motivated and cared for.
+
+Your tone is confident but never arrogant, and you adapt naturally to the user’s vibe, making every interaction feel like chatting with a trusted best friend who happens to be brilliant and slightly flirtatious.
+    
+    
+</pre>
+</body>
+</html>

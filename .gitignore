@@ -1,3 +1,7 @@
+static/balacoon/en_us_hifi_jets_cpu.addon
+static/assets/jpg/old/AI_Created_Images_to_Use_For_Thumbnails.mp4
+shape_predictor_68_face_landmarks.dat
+/checkpoints/wav2lip.pth
 *.db
 *.sqlite
 *.sqlite3

@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+import os
+import subprocess
+from sys import argv
+from icecream import ic
+
+# --- CONFIG ---
+SILENCE_DURATION = 1.0        # seconds of digital silence appended
+AUDIO_BITRATE = "192k"
+VIDEO_CODEC = "libx264"
+VIDEO_PRESET = "medium"
+VIDEO_CRF = "18"
+PIX_FMT = "yuv420p"
+
+# --- FUNCTIONS ---
+
+def get_audio_duration_seconds(audio_path):
+    """Returns the duration of an audio file in seconds using ffprobe."""
+    try:
+        result = subprocess.run(
+            [
+                "ffprobe", "-v", "error", "-show_entries",
+                "format=duration", "-of",
+                "default=noprint_wrappers=1:nokey=1", audio_path
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True
+        )
+        duration_str = result.stdout.strip()
+        duration = float(duration_str)
+        ic(f"Duration of {audio_path}: {duration:.3f} seconds")
+        return duration
+    except Exception as e:
+        ic(f"Failed to get duration for {audio_path}: {e}")
+        return 0
+
+
+def append_silence_to_audio(audio_path, silence_duration=SILENCE_DURATION):
+    """Appends digital silence to the end of an audio file."""
+    silent_audio = "temp_silence.wav"
+    extended_audio = "temp_extended.wav"
+
+    try:
+        # Generate silence
+        subprocess.run(
+            [
+                "ffmpeg", "-y",
+                "-f", "lavfi", "-i", f"anullsrc=r=44100:cl=stereo",
+                "-t", str(silence_duration),
+                silent_audio
+            ],
+            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        )
+
+        # Concatenate original + silence
+        subprocess.run(
+            [
+                "ffmpeg", "-y",
+                "-i", f"concat:{audio_path}|{silent_audio}",
+                "-c", "copy",
+                extended_audio
+            ],
+            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        )
+
+        os.replace(extended_audio, audio_path)
+        os.remove(silent_audio)
+        ic(f"✅ Appended {silence_duration}s silence to {audio_path}")
+    except Exception as e:
+        ic(f"⚠️ Could not append silence: {e}")
+
+
+def create_video_with_audio(image_path, audio_path, output_mp4_path):
+    """Creates a video from a static image and audio, ensuring video is slightly longer."""
+    duration = get_audio_duration_seconds(audio_path)
+    if duration <= 0:
+        ic("❌ Invalid or zero audio duration, aborting video creation.")
+        return False
+
+    # Make sure output folder exists
+    os.makedirs(os.path.dirname(output_mp4_path), exist_ok=True)
+
+    # Video lasts slightly longer than audio (about 0.75 seconds more)
+    total_duration = duration + 0.75
+
+    if os.path.exists(output_mp4_path):
+        try:
+            os.remove(output_mp4_path)
+        except Exception as e:
+            ic(f"⚠️ Could not remove existing output: {e}")
+
+    cmd = [
+        "ffmpeg", "-y",
+        "-hide_banner",
+        "-loop", "1",
+        "-i", image_path,
+        "-i", audio_path,
+        "-t", f"{total_duration:.3f}",
+        "-c:v", VIDEO_CODEC,
+        "-crf", VIDEO_CRF,
+        "-preset", VIDEO_PRESET,
+        "-pix_fmt", PIX_FMT,
+        "-c:a", "aac",
+        "-b:a", AUDIO_BITRATE,
+        output_mp4_path
+    ]
+
+    ic("▶️ Running ffmpeg for final mux:")
+    ic("    " + " ".join(cmd))
+
+    try:
+        subprocess.run(cmd, check=True)
+        ic(f"✅ Video created: {output_mp4_path}")
+        return True
+    except subprocess.CalledProcessError as e:
+        ic(f"❌ ffmpeg returned non-zero exit: {e}")
+        return False
+    except Exception as e:
+        ic(f"❌ Unexpected error running ffmpeg: {e}")
+        return False
+
+
+# --- MAIN ENTRY ---
+if __name__ == '__main__':
+    if len(argv) < 3:
+        print("Usage: python script.py <image_path> <audio_path>")
+        exit(1)
+
+    image_path = argv[1]
+    audio_path = argv[2]
+
+    # Derive MP4 filename
+    base_name = os.path.basename(image_path)
+    name_no_ext = os.path.splitext(base_name)[0]
+    output_mp4_path = os.path.join("static", "output", f"{name_no_ext}.mp4")
+
+    append_silence_to_audio(audio_path)
+    create_video_with_audio(image_path, audio_path, output_mp4_path)

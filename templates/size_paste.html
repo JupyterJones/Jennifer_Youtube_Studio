@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Image Size & Paste Tool</title>
+    <style>
+        body {
+            background-color: #000;
+            color: limegreen;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            padding: 30px;
+        }
+        h1 {
+            font-size: 2.5vw;
+            margin-bottom: 20px;
+            color: limegreen;
+        }
+        form {
+            border: 2px solid limegreen;
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
+            background-color: #111;
+        }
+        input[type="file"] {
+            margin: 10px 0;
+            font-size: 1.2vw;
+            color: limegreen;
+        }
+        input[type="submit"] {
+            background-color: limegreen;
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1.2vw;
+            cursor: pointer;
+        }
+        input[type="submit"]:hover {
+            background-color: #7CFC00;
+        }
+        .image-container {
+            margin-top: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        .image-card {
+            border: 2px solid limegreen;
+            border-radius: 10px;
+            background-color: #111;
+            padding: 10px;
+            width: 220px;
+        }
+        .image-card img {
+            width: 100%;
+            border-radius: 5px;
+        }
+        .filename {
+            margin-top: 8px;
+            font-size: 1vw;
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>
+    <h1>🛠️ Image Size & Paste Tool</h1>
+    filename: size_paste.html<br/>
+    <form method="POST" enctype="multipart/form-data">
+        <label for="image">Select Images:</label><br>
+        <input type="file" name="image" id="image" multiple accept="image/*"><br>
+        <input type="submit" value="Process Images">
+    </form>
+
+    {% if processed_files %}
+    <div class="image-container">
+        {% for filename in processed_files %}
+        <div class="image-card">
+            <img src="{{ url_for('static', filename=filename) }}" alt="{{ filename }}">
+            <div class="filename">{{ filename }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+<pre>
+    ✅ Notes for your setup:
+
+    You may need to move processed files to your /static directory (or serve PROJECT_DIR via send_from_directory) so that url_for('static', filename=filename) correctly displays them.
+
+    If you prefer to display them directly from PROJECT_DIR, replace that image tag with something like:    
+</pre>
+
+</body>
+</html>
+
+

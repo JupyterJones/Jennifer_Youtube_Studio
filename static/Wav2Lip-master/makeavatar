@@ -1,0 +1,54 @@
+#!/home/jack/miniconda3/envs/PY39/bin/python
+import subprocess
+import uuid
+import subprocess
+import os
+import shutil
+
+def refresh_avatar():
+    try:
+        # Run the script using subprocess
+        subprocess.run(
+            [
+                '/home/jack/miniconda3/envs/PY39/bin/python',
+                '/home/jack/Desktop/Jennifer_Youtube_Studio/static/Wav2Lip-master/inference.py',
+                '--checkpoint_path', '/home/jack/Desktop/Jennifer_Youtube_Studio/static/Wav2Lip-master/checkpoints/wav2lip.pth',
+                '--face', '/home/jack/Desktop/Jennifer_Youtube_Studio/static/sources/use.jpg',
+                '--audio', '/home/jack/Desktop/Jennifer_Youtube_Studio/static/sources/use.mp3',
+                '--outfile', '/home/jack/Desktop/Jennifer_Youtube_Studio/static/Wav2Lip-master/sources/result_31.mp4',
+                '--pads', '0', '5', '0', '0'
+            ], 
+            check=True
+        )
+        return "Created: /home/jack/Desktop/Jennifer_Youtube_Studio/static/Wav2Lip-master/sources/result_31.mp4"
+    except subprocess.CalledProcessError as e:
+        return f"An error occurred: {e}"
+    # copyfile '/home/jack/Desktop/Jennifer_Youtube_Studio/static/Wav2Lip-master/sample_data/result_im_mp3.mp4' '/home/jack/Desktop/Jennifer_Youtube_Studio/static/temp_exp/result_im_mp3X.mp4'
+
+def copyfile():    
+    src='/home/jack/Desktop/Jennifer_Youtube_Studio/static/Wav2Lip-master/sources/result_31.mp4'
+    dst='/home/jack/Desktop/Jennifer_Youtube_Studio/static/temp_exp/avatarX.mp4'
+    shutil.copy(src,dst)
+    ndst='/home/jack/Desktop/Jennifer_Youtube_Studio/static/avatars/'+str(uuid.uuid4())+'.mp4'
+    shutil.copy(src,ndst)
+    return "Copied: /home/jack/Desktop/Jennifer_Youtube_Studio/static/temp_exp/avatarX.mp4"
+
+if __name__ == '__main__':
+    print(refresh_avatar())
+    copyfile()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

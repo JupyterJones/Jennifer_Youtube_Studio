@@ -1,0 +1,53 @@
+
+=== Flask Routes Found ===
+  /favicon.ico -> favicon()
+  / -> index()
+  /results/<filename> -> serve_result()
+  /join_four -> join_four()
+  /merge -> merge()
+  /video/<filename> -> serve_video()
+  /computer_images -> computer_images()
+  /get_images -> get_images()
+  /upload_media -> upload_media()
+  /make_avatar -> make_avatar()
+  /avatar -> avatar()
+  /convert -> convert()
+  /download_mp3 -> download_page()
+  /upload_image_simple -> upload_file_simple()
+  /generate_video -> generate_video()
+  /10vid -> video_form()
+  /make10vid -> create_video()
+  /size_paste -> size_paste()
+  /processed/<filename> -> serve_processed()
+  /upload_computer_image -> upload_computer_image()
+  /join -> join_image_audio()
+  /addlogo -> addlogo()
+  /upload -> upload_base()
+  /upload_overlay -> upload_overlay()
+  /list_overlays -> list_overlays()
+  /save_overlay -> save_overlay()
+
+=== Templates Used ===
+  index -> index6.html [✅ Found]
+  join_four -> join_four.html [✅ Found]
+  join_four -> join_four.html [✅ Found]
+  merge -> index1.html [✅ Found]
+  merge -> index1.html [✅ Found]
+  computer_images -> computer_images.html [✅ Found]
+  computer_images -> get_images.html [✅ Found]
+  get_images -> get_images.html [✅ Found]
+  get_images -> get_images.html [✅ Found]
+  upload_media -> upload_media.html [✅ Found]
+  upload_media -> upload_media.html [✅ Found]
+  make_avatar -> avatar.html [✅ Found]
+  make_avatar -> avatar.html [✅ Found]
+  avatar -> avatar.html [✅ Found]
+  avatar -> avatar.html [✅ Found]
+  generate_video -> generate_video.html [✅ Found]
+  generate_video -> generate_video.html [✅ Found]
+  video_form -> 10vid.html [✅ Found]
+  size_paste -> size_paste.html [✅ Found]
+  upload_computer_image -> computer_images.html [✅ Found]
+  upload_computer_image -> get_images.html [✅ Found]
+  join_image_audio -> join.html [✅ Found]
+  join_image_audio -> join_result.html [✅ Found]

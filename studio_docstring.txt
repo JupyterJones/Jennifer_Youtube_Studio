@@ -1,0 +1,778 @@
+### Docstring Suggestions for `studio.py` ###
+
+---
+
+**Module Docstring:**
+
+```python
+"""
+Module for [briefly describe the module's purpose].
+
+This module provides [more detailed description of functionality, components, etc.].
+"""
+```
+
+**Function Docstrings:**
+
+
+#### `def get_sorted_files_by_date`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `get_sorted_files_by_date` does.
+
+Args:
+    path ([type]): [Description of path].
+    extensions ([type]): [Description of extensions].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def create_necessary_folders`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `create_necessary_folders` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def initialize_balacoon_tts`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `initialize_balacoon_tts` does.
+
+Args:
+    model_path ([type]): [Description of model_path].
+    speaker_name_to_set ([type]): [Description of speaker_name_to_set].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def favicon`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `favicon` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def safe_filename`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `safe_filename` does.
+
+Args:
+    text ([type]): [Description of text].
+    max_words ([type]): [Description of max_words].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def get_font_files`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `get_font_files` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def add_title_image`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `add_title_image` does.
+
+Args:
+    video_path ([type]): [Description of video_path].
+    hex_color ([type]): [Description of hex_color].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def add_titleimage`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `add_titleimage` does.
+
+Args:
+    video_path ([type]): [Description of video_path].
+    hex_color ([type]): [Description of hex_color].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def _get_text_dimensions`  (Existing Docstring)
+
+```python
+"""
+Brief description of what `_get_text_dimensions` does.
+
+Args:
+    draw ([type]): [Description of draw].
+    text ([type]): [Description of text].
+    font ([type]): [Description of font].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def _wrap_text_by_pixel_width`  (Existing Docstring)
+
+```python
+"""
+Brief description of what `_wrap_text_by_pixel_width` does.
+
+Args:
+    draw ([type]): [Description of draw].
+    text ([type]): [Description of text].
+    font ([type]): [Description of font].
+    max_width ([type]): [Description of max_width].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def draw_text_on_image`  (Existing Docstring)
+
+```python
+"""
+Brief description of what `draw_text_on_image` does.
+
+Args:
+    image_path ([type]): [Description of image_path].
+    text_to_draw ([type]): [Description of text_to_draw].
+    font_name ([type]): [Description of font_name].
+    font_size ([type]): [Description of font_size].
+    text_color ([type]): [Description of text_color].
+    box_color ([type]): [Description of box_color].
+    box_position ([type]): [Description of box_position].
+    padding ([type]): [Description of padding].
+    output_filename ([type]): [Description of output_filename].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def generate_mp3_with_kokoro_tts`  (Existing Docstring)
+
+```python
+"""
+Brief description of what `generate_mp3_with_kokoro_tts` does.
+
+Args:
+    text_to_speak ([type]): [Description of text_to_speak].
+    OUPUT_MP3_PATH ([type]): [Description of OUPUT_MP3_PATH].
+    voice ([type]): [Description of voice].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def index`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `index` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def serve_result`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `serve_result` does.
+
+Args:
+    filename ([type]): [Description of filename].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def join_four`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `join_four` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def merge`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `merge` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def serve_video`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `serve_video` does.
+
+Args:
+    filename ([type]): [Description of filename].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def ensure_resized`  (Existing Docstring)
+
+```python
+"""
+Brief description of what `ensure_resized` does.
+
+Args:
+    directory ([type]): [Description of directory].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def fix_image_before_ffmpeg`  (Existing Docstring)
+
+```python
+"""
+Brief description of what `fix_image_before_ffmpeg` does.
+
+Args:
+    image_path ([type]): [Description of image_path].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def computer_images`  (Existing Docstring)
+
+```python
+"""
+Brief description of what `computer_images` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def get_images`  (Existing Docstring)
+
+```python
+"""
+Brief description of what `get_images` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def allowed_file`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `allowed_file` does.
+
+Args:
+    filename ([type]): [Description of filename].
+    allowed_exts ([type]): [Description of allowed_exts].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def upload_media`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `upload_media` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def make_avatar`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `make_avatar` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def avatar`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `avatar` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def convert`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `convert` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def download_page`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `download_page` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def upload_file_simple`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `upload_file_simple` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def add_frame_overlay`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `add_frame_overlay` does.
+
+Args:
+    image_path ([type]): [Description of image_path].
+    frame_path ([type]): [Description of frame_path].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def create_temp_images_with_frame`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `create_temp_images_with_frame` does.
+
+Args:
+    image_paths ([type]): [Description of image_paths].
+    frame_path ([type]): [Description of frame_path].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def create_video_with_audio`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `create_video_with_audio` does.
+
+Args:
+    image_paths ([type]): [Description of image_paths].
+    audio_path ([type]): [Description of audio_path].
+    output_path ([type]): [Description of output_path].
+    buffer_sec ([type]): [Description of buffer_sec].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def static_dir`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `static_dir` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def generate_video`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `generate_video` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def video_form`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `video_form` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def create_video`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `create_video` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def crop_center_top`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `crop_center_top` does.
+
+Args:
+    image ([type]): [Description of image].
+    crop_width ([type]): [Description of crop_width].
+    crop_height ([type]): [Description of crop_height].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def size_paste`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `size_paste` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def serve_processed`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `serve_processed` does.
+
+Args:
+    filename ([type]): [Description of filename].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def allowed_files`  (Existing Docstring)
+
+```python
+"""
+Brief description of what `allowed_files` does.
+
+Args:
+    filename ([type]): [Description of filename].
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def upload_computer_image`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `upload_computer_image` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def join_image_audio`  (Existing Docstring)
+
+```python
+"""
+Brief description of what `join_image_audio` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def addlogo`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `addlogo` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def upload_base`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `upload_base` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def upload_overlay`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `upload_overlay` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def list_overlays`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `list_overlays` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+#### `def save_overlay`  (SUGGESTION - Missing Docstring)
+
+```python
+"""
+Brief description of what `save_overlay` does.
+
+
+Returns:
+    [type]: [Description of return value].
+
+Raises:
+    [ExceptionType]: [Condition under which exception is raised].
+"""
+```
+
+**Class Docstrings:**
+
+No classes found.

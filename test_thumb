@@ -1,0 +1,235 @@
+from flask import Flask, request, jsonify, send_from_directory
+import os
+import subprocess
+from icecream import ic
+from werkzeug.utils import secure_filename
+from datetime import datetime
+
+app = Flask(__name__)
+
+# --------------------------------------------------
+# DIRECTORIES
+# --------------------------------------------------
+BASE = os.path.dirname(os.path.abspath(__file__))
+STATIC = os.path.join(BASE, "static")
+UPLOADS = os.path.join(STATIC, "uploads")
+CLIPS = os.path.join(STATIC, "clips")
+AUDIO = os.path.join(STATIC, "audio")
+OUTPUT = os.path.join(STATIC, "output")
+THUMBS = os.path.join(STATIC, "thumbs")
+
+for p in [UPLOADS, CLIPS, AUDIO, OUTPUT, THUMBS]:
+    if not os.path.exists(p):
+        os.makedirs(p)
+
+# --------------------------------------------------
+# HTML PAGE (your same HTML with thumbnail support)
+# --------------------------------------------------
+INDEX_HTML = r"""
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>LAN Timeline Editor (FFmpeg)</title>
+  <style>
+    body{font-family: Arial;background:#121212;color:#eee;margin:0;padding:18px}
+    .panel{background:#1b1b1b;padding:12px;border-radius:8px;margin-bottom:12px}
+    .videos{display:flex;flex-wrap:wrap;gap:12px}
+    .video-card{width:220px;background:#222;padding:8px;border-radius:6px}
+    .timeline{background:#111;padding:8px;border-radius:6px;min-height:120px}
+    .clip-row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+    label{display:block;margin-bottom:6px}
+    input[type=file]{display:block;margin-bottom:8px}
+    button{background:#2b7;border:none;padding:8px 10px;border-radius:6px;cursor:pointer}
+    .danger{background:#c55}
+    .muted{color:#aaa;font-size:0.9em}
+  </style>
+</head>
+
+<body>
+<h2>LAN Timeline Editor — FFmpeg</h2>
+
+<div class="panel">
+  <h3>Upload a video</h3>
+  <form id="uploadForm">
+    <input type="file" id="fileInput" name="file" accept="video/*" />
+    <button type="submit">Upload</button>
+  </form>
+  <div id="uploadStatus" class="muted"></div>
+</div>
+
+<div class="panel">
+  <h3>Available Videos & Clips</h3>
+  <div id="videos" class="videos"></div>
+</div>
+
+<div class="panel">
+  <h3>Timeline</h3>
+  <div class="timeline" id="timeline"></div>
+</div>
+
+<script>
+async function api(path, opts){ const r = await fetch(path, opts); return r.json(); }
+
+async function refreshVideos(){
+  const data = await api('/videos');
+  const wrap = document.getElementById('videos');
+  wrap.innerHTML = '';
+
+  data.videos.forEach(v=>{
+    const card = document.createElement('div');
+    card.className='video-card';
+
+    let src = '';
+    let thumb = '';
+
+    if(v.location === 'uploads'){
+      src = `/static/uploads/${encodeURIComponent(v.filename)}`;
+      thumb = `/static/thumbs/${encodeURIComponent(v.thumb)}`;
+    } else if(v.location === 'clips'){
+      src = `/static/clips/${encodeURIComponent(v.filename)}`;
+      thumb = `/static/thumbs/${encodeURIComponent(v.thumb)}`;
+    } else {
+      src = `/static/audio/${encodeURIComponent(v.filename)}`;
+    }
+
+    let mediaHTML = '';
+    if(v.location === 'audio'){
+      mediaHTML = `<audio src="${src}" controls style="width:200px"></audio>`;
+    } else {
+      mediaHTML = `
+        <video 
+          width="200"
+          controls
+          muted
+          playsinline
+          preload="metadata"
+          poster="${thumb}"
+          src="${src}">
+        </video>`;
+    }
+
+    card.innerHTML = `
+      <div style="font-size:0.85em;word-break:break-all">${v.filename}</div>
+      ${mediaHTML}
+      <div class="muted">${v.location}</div>
+    `;
+
+    wrap.appendChild(card);
+  });
+}
+
+window.onload = ()=>{
+  refreshVideos();
+  document.getElementById("uploadForm").addEventListener("submit", async ev=>{
+    ev.preventDefault();
+    const f = document.getElementById('fileInput').files[0];
+    if(!f){ alert("Pick a file"); return; }
+
+    let fd = new FormData();
+    fd.append("file", f);
+
+    let r = await fetch("/upload", { method:"POST", body: fd });
+    let j = await r.json();
+    document.getElementById("uploadStatus").textContent = JSON.stringify(j);
+
+    refreshVideos();
+  });
+}
+</script>
+</body>
+</html>
+"""
+
+# --------------------------------------------------
+# VIDEO THUMBNAIL CREATION
+# --------------------------------------------------
+def create_thumbnail(video_path, output_thumb):
+    """
+    Creates a JPG thumbnail at 10% into the video.
+    If video is 60s long → captures frame at 6 seconds.
+    """
+    try:
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-i", video_path,
+            "-vf", "thumbnail,scale=320:-1",
+            "-frames:v", "1",
+            output_thumb
+        ]
+        ic("FFmpeg thumb cmd:", cmd)
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    except Exception as e:
+        ic("Thumbnail error:", e)
+        return False
+
+# --------------------------------------------------
+# ROUTES
+# --------------------------------------------------
+@app.route("/")
+def index():
+    return INDEX_HTML
+
+@app.route("/static/<path:path>")
+def static_files(path):
+    return send_from_directory("static", path)
+
+@app.route("/upload", methods=["POST"])
+def upload():
+    file = request.files.get("file")
+    if not file:
+        return jsonify({"ok": False, "error": "No file"})
+
+    filename = secure_filename(file.filename)
+    save_path = os.path.join(UPLOADS, filename)
+    file.save(save_path)
+    ic("Uploaded:", save_path)
+
+    # Create thumbnail
+    thumb_name = filename + ".jpg"
+    thumb_path = os.path.join(THUMBS, thumb_name)
+    create_thumbnail(save_path, thumb_path)
+
+    return jsonify({"ok": True, "filename": filename, "thumb": thumb_name})
+
+@app.route("/videos")
+def list_videos():
+    vids = []
+
+    # UPLOADS
+    for f in os.listdir(UPLOADS):
+        if f.lower().endswith((".mp4", ".mov", ".mkv", ".avi")):
+            vids.append({
+                "filename": f,
+                "thumb": f + ".jpg",
+                "location": "uploads",
+            })
+
+    # CLIPS
+    for f in os.listdir(CLIPS):
+        if f.lower().endswith((".mp4", ".mov", ".mkv", ".avi")):
+            vids.append({
+                "filename": f,
+                "thumb": f + ".jpg",
+                "location": "clips",
+            })
+
+    # AUDIO
+    for f in os.listdir(AUDIO):
+        if f.lower().endswith((".mp3", ".wav")):
+            vids.append({
+                "filename": f,
+                "thumb": "",
+                "location": "audio",
+            })
+
+    return jsonify({"videos": vids})
+
+# --------------------------------------------------
+# MAIN
+# --------------------------------------------------
+if __name__ == "__main__":
+    ic("Running LAN Video Editor with thumbnails")
+    app.run(host="0.0.0.0", port=5200, debug=True)

@@ -17,6 +17,8 @@
 <body>
     <h1>Assign Join Order (1–4)</h1>
             <a href="/">HOME</a><br />
+            <p>These images are in "Jennifer_Youtube_Studio/static/sized_images" and are 512x768. <br />
+            They have been resized specifically for phone viewing.</p><br />
     {% with messages = get_flashed_messages() %}
         {% if messages %}
             <div class="error">{{ messages[0] }}</div>
@@ -26,7 +28,7 @@
     <div class="grid">
             {% for image in image_files %}
             <div class="box">
-                <img src="{{ url_for('static', filename='user_uploads/' + image) }}" />
+                <img src="{{ url_for('static', filename='sized_images/' + image) }}" />
                 <strong>{{ image }}</strong>
             </div>
             {% endfor %}

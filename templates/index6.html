@@ -90,7 +90,8 @@
         <a href="{{ url_for('make_avatar') }}">Make Avatar</a>
         <a href="{{ url_for('convert') }}">Convert Audio to MP3</a>
         <a href="{{ url_for('join_image_audio') }}">Join Audio to Image => MP4</a>
-        <a href="http://192.168.1.105:8000/">Text2MP3</a>
+        <a href="{{ url_for('trim') }}">Edit Video</a>
+        <a href="{{ url_for('text_to_mp3') }}">Text to MP3</a>
     </div>
 
     {% if error %} {# Consolidated error display #}
